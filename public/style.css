@@ -1,84 +1,663 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap');
 
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
-    background: #333;
-    line-height: 1.5;
-    font-family: 'Caveat', cursive;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  font-family: 'Poppins', sans-serif;
 }
 
 main {
-    padding: 1rem;
-    max-width: 1100px;
-    margin: auto;
+  padding: 2rem 1rem;
+  max-width: 1400px;
+  margin: auto;
 }
 
 main > h1 {
-    text-align: center;
-    color: #e4c439;
-    margin-bottom: 2rem;
-    font-size: 2rem;
-    text-transform: uppercase;
+  text-align: center;
+  color: #fff;
+  margin-bottom: 2rem;
+  font-size: 3rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.4);
+  letter-spacing: 3px;
+  font-family: 'Montserrat', sans-serif;
 }
 
 #app {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    grid-gap: 1.5rem;
-    justify-content: center;
-    align-items: center;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-gap: 2rem;
+  justify-content: center;
+  align-items: start;
+  padding: 1rem;
 }
 
-.card {
-    width: 12rem auto;
-    background: #444;
-    color: #e4c439;
-    padding: 1rem;
-    border-radius: 10px;
-    border-top: 0.5px solid #cebf7b;
-    border-bottom: 0.5px solid #cebf7b;
-    text-align: center;
-    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
-    position: relative;
-    overflow: hidden;
-    cursor: pointer;
-    transition: 0.2s ease-in-out all;
+/* ===== CONTENEUR DE CARTE (3D) ===== */
+.card-container {
+  perspective: 1200px;
+  height: 340px;
 }
 
-.card:hover {
-    transform: scale(1.05);
+.card-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.7s cubic-bezier(0.4, 0.0, 0.2, 1);
+  transform-style: preserve-3d;
 }
 
-.card--id {
-    background: #cebf7b;
-    width: 3rem;
-    color: #333;
-    padding: 0.1rem;
-    font-weight: 700;
-    position: absolute;
-    border-radius: 0 0 10px 0;
-    top: 0;
-    left: 0;
+.card-flipper.flipped {
+  transform: rotateY(180deg);
 }
-.card--name {
-    text-transform: capitalize;
-    color: #fff;
+
+/* ===== FACES COMMUNES ===== */
+.card-back,
+.card-front {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+/* Hover sur le DOS */
+.card-back:hover {
+  transform: translateY(-10px) scale(1.03);
+  filter: brightness(1.1);
+  transition: all 0.3s ease;
+}
+
+/* PAS de hover sur carte révélée */
+.card-flipper.flipped {
+  /* Pas d'effet hover une fois révélée */
+}
+
+/* ===== DOS DE CARTE ===== */
+.card-back {
+  background-image: url('dos-pokemon.jpg');
+  background-size: cover;
+  background-position: center;
+  box-shadow: 
+    0 12px 35px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+/* ===== FACE AVANT (Style TCG) ===== */
+.card-front {
+  transform: rotateY(180deg);
+  box-shadow: 
+    0 15px 40px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+/* Bordure dorée épaisse */
+.card-border {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 50%, #FFD700 100%);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: 
+    0 0 20px rgba(255, 215, 0, 0.4),
+    inset 0 2px 4px rgba(255, 255, 255, 0.5),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.card-content {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  padding: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.1);
+}
+
+/* Motif de fond texturé */
+.card-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,.03) 10px, rgba(255,255,255,.03) 20px),
+    repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(255,255,255,.03) 10px, rgba(255,255,255,.03) 20px);
+  pointer-events: none;
+}
+
+/* ===== EN-TÊTE ===== */
+.card-header-tcg {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.6rem;
+  position: relative;
+  z-index: 2;
+}
+
+.card-name-tcg {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #1a1a1a;
+  text-transform: uppercase;
+  text-shadow: 
+    1px 1px 2px rgba(255, 255, 255, 0.8),
+    0 0 5px rgba(255, 255, 255, 0.5);
+  font-family: 'Montserrat', sans-serif;
+  letter-spacing: 0.5px;
+}
+
+.card-hp-tcg {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #dc2626;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 0.15rem 0.4rem;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+}
+
+.hp-icon {
+  font-size: 0.75rem;
+}
+
+/* ===== IMAGE DU POKÉMON ===== */
+.card-image-box {
+  flex: 1;
+  background: 
+    radial-gradient(circle at center, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.4) 70%, transparent 100%),
+    repeating-linear-gradient(45deg, #fef3c7 0px, #fef3c7 2px, #fde68a 2px, #fde68a 4px);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.6rem;
+  border: 3px solid rgba(255, 255, 255, 0.6);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 
+    inset 0 0 20px rgba(255, 255, 255, 0.3),
+    0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Effet holographique */
+.holographic-effect {
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 70%
+  );
+  animation: holographic 3s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes holographic {
+  0% { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.card-pokemon-img {
+  width: 160px;
+  height: 160px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25));
+  z-index: 1;
+  position: relative;
+  transform: scale(0.7);
+}
+
+/* ===== TYPE ET NUMÉRO ===== */
+.card-type-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  position: relative;
+  z-index: 2;
+}
+
+.type-badges-tcg {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.type-badge-tcg {
+  background: #667eea;
+  color: #fff;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  box-shadow: 
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    inset 0 1px 2px rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.card-number-tcg {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.6);
+  background: rgba(255, 255, 255, 0.5);
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+}
+
+/* ===== ATTAQUES (FAKE) ===== */
+.card-attacks {
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 8px;
+  padding: 0.5rem;
+  margin-bottom: 0.5rem;
+  box-shadow: 
+    0 2px 6px rgba(0, 0, 0, 0.15),
+    inset 0 1px 2px rgba(255, 255, 255, 0.5);
+  position: relative;
+  z-index: 2;
+}
+
+.attack-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.2rem 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.attack-item:last-child {
+  border-bottom: none;
+}
+
+.attack-name {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #1f2937;
+  text-transform: capitalize;
+}
+
+.attack-damage {
+  font-size: 0.85rem;
+  font-weight: 900;
+  color: #dc2626;
+  font-family: 'Montserrat', sans-serif;
+}
+
+/* ===== FAIBLESSES ET RÉSISTANCES ===== */
+.card-bottom-info {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+  position: relative;
+  z-index: 2;
+}
+
+.weakness-section,
+.resistance-section {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 6px;
+  padding: 0.3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.label-small {
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #6b7280;
+  text-transform: uppercase;
+}
+
+.weakness-icons,
+.resistance-icons {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.weakness-icon,
+.resistance-icon {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #fff;
+  background: #dc2626;
+  padding: 0.15rem 0.3rem;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.resistance-icon {
+  background: #10b981;
+}
+
+/* ===== FOOTER ===== */
+.card-footer-tcg {
+  text-align: center;
+  padding-top: 0.3rem;
+  border-top: 2px solid rgba(0, 0, 0, 0.1);
+  position: relative;
+  z-index: 2;
+}
+
+.collection-text {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+  padding: 1rem;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-content {
+  background: #fff;
+  border-radius: 20px;
+  padding: 2rem;
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  animation: slideUp 0.3s ease;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: #dc2626;
+  color: #fff;
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  z-index: 10;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.modal-close:hover {
+  background: #991b1b;
+  transform: scale(1.1) rotate(90deg);
+}
+
+.modal-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  padding-top: 1rem;
+}
+
+.modal-id {
+  display: inline-block;
+  background: #fbbf24;
+  color: #1f2937;
+  padding: 0.3rem 1rem;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.modal-name {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #1f2937;
+  text-transform: uppercase;
+  margin: 0.5rem 0;
+  font-family: 'Montserrat', sans-serif;
+}
+
+.modal-types {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.type-badge {
+  padding: 0.3rem 1rem;
+  border-radius: 15px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+  text-transform: capitalize;
+}
+
+.modal-image {
+  width: 250px;
+  height: 250px;
+  display: block;
+  margin: 1.5rem auto;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.2));
+}
+
+.modal-info {
+  display: flex;
+  justify-content: space-around;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: #f9fafb;
+  border-radius: 10px;
+}
+
+.info-row {
+  text-align: center;
+}
+
+.info-label {
+  display: block;
+  font-size: 0.9rem;
+  color: #6b7280;
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+}
+
+.info-value {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.modal-description {
+  text-align: center;
+  color: #4b5563;
+  line-height: 1.6;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: #f9fafb;
+  border-radius: 10px;
+  font-size: 0.95rem;
+}
+
+/* ===== STATISTIQUES ===== */
+.stats-container {
+  margin-top: 2rem;
+}
+
+.stats-container h3 {
+  text-align: center;
+  color: #1f2937;
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.8rem;
+  gap: 0.8rem;
+}
+
+.stat-name {
+  font-weight: 600;
+  color: #374151;
+  min-width: 70px;
+  font-size: 0.85rem;
+}
+
+.stat-bar {
+  flex: 1;
+  height: 22px;
+  background: #e5e7eb;
+  border-radius: 11px;
+  overflow: hidden;
+}
+
+.stat-fill {
+  height: 100%;
+  border-radius: 11px;
+  transition: width 1s ease;
+}
+
+.stat-value {
+  font-weight: 700;
+  color: #1f2937;
+  min-width: 35px;
+  text-align: right;
+  font-size: 0.9rem;
+}
+
+/* Capacités */
+.abilities-section {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid #e5e7eb;
+}
+
+.abilities-section h3 {
+  text-align: center;
+  color: #1f2937;
+  margin-bottom: 1rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.abilities-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.ability-badge {
+  background: #667eea;
+  color: #fff;
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+/* ===== SCROLLBAR ===== */
+.modal-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.modal-content::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.modal-content::-webkit-scrollbar-thumb {
+  background: #dc2626;
+  border-radius: 10px;
+}
+
+.modal-content::-webkit-scrollbar-thumb:hover {
+  background: #991b1b;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  main > h1 {
     font-size: 2rem;
-    font-weight: 700;
-}
+  }
 
-.card--image {
-    width: 150px;
-    display: block;
-    margin: auto;
-}
+  #app {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    grid-gap: 1.5rem;
+  }
 
-.card--details {
-    font-size: 1.3rem;
-    color: #dbca80;
+  .card-container {
+    height: 280px;
+  }
+
+  .card-pokemon-img {
+    width: 90px;
+    height: 90px;
+  }
+
+  .modal-name {
+    font-size: 2rem;
+  }
+
+  .modal-image {
+    width: 200px;
+    height: 200px;
+  }
 }
